@@ -161,6 +161,9 @@
       <div class="muted" id="tSub"></div>
       <div class="bar"><i id="tBar" style="width:0"></i></div>
       <input id="tSearch" style="margin-top:10px" placeholder="🔍 ค้นหาชื่อ/บาร์โค้ด" oninput="renderTodo()">
+      <label style="display:flex;gap:8px;align-items:center;color:#111;margin:10px 0 2px;font-size:16px">
+        <input type="checkbox" id="tHideZero" style="width:22px;height:22px" onchange="saveHideZero()" checked>
+        ซ่อนสินค้าที่ในระบบมี 0 ชิ้น <span class="muted" id="tZeroN"></span></label>
       <div class="chips" id="tCats"></div>
       <div class="muted">👆 แตะรายการเพื่อนับสินค้านั้นได้เลย ไม่ต้องสแกน</div>
     </div>
@@ -495,9 +498,14 @@ async function loadTodo() {
 }
 function renderTodo() {
   if (!dash) return;
-  const left = dash.items.filter(p => !p.counted);
+  const allLeft = dash.items.filter(p => !p.counted);
+  const hideZero = $('tHideZero').checked;
+  const left = hideZero ? allLeft.filter(p => p.sys !== 0) : allLeft;
+  const zeroN = allLeft.length - allLeft.filter(p => p.sys !== 0).length;
+  $('tZeroN').textContent = '(' + fmt(zeroN) + ' รายการ)';
   const pct = dash.total ? Math.round(dash.counted / dash.total * 100) : 0;
-  $('tCount').textContent = left.length ? '📋 ยังไม่นับ ' + fmt(left.length) + ' รายการ' : '🎉 นับครบทุกรายการแล้ว';
+  $('tCount').textContent = left.length ? '📋 ยังไม่นับ ' + fmt(left.length) + ' รายการ' + (hideZero && zeroN ? ' (ซ่อน 0 ชิ้นไว้ ' + fmt(zeroN) + ')' : '')
+    : (allLeft.length ? '🎉 นับครบแล้ว (เหลือแต่สินค้า 0 ชิ้น ' + fmt(zeroN) + ' รายการ)' : '🎉 นับครบทุกรายการแล้ว');
   $('tSub').textContent = dash.round + ' · นับแล้ว ' + fmt(dash.counted) + ' / ' + fmt(dash.total) + ' (' + pct + '%)' +
     ' · มูลค่าที่ยังไม่นับ (ทุน) ' + baht(left.reduce((a, p) => a + p.sys * p.cost, 0));
   $('tBar').style.width = pct + '%';
@@ -521,6 +529,8 @@ function renderTodo() {
         '</div></div><div class="r">ในระบบ ' + fmt(p.sys) + ' ' + esc(p.unit) + '<br><span class="muted">' + baht(p.sys * p.cost) + '</span></div></div>'; }).join('') +
     '</div>').join('') : '<div class="card muted">ไม่มีรายการ</div>';
 }
+function saveHideZero() { try { localStorage.setItem('ddm_hide0', $('tHideZero').checked ? '1' : '0'); } catch (e) {} renderTodo(); }
+try { if (localStorage.getItem('ddm_hide0') === '0') $('tHideZero').checked = false; } catch (e) {}
 function pickTodo(i) {
   const p = todoList[i]; if (!p) return;
   go('scan'); p.found = true; showProduct(p);
