@@ -4,89 +4,135 @@
 <meta charset="utf-8">
 <title>เช็คสต็อก ดีดีมาร์ท</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/barcode-detector@2.3.1/dist/iife/pure.js"></script>
 <style>
-  :root{--pri:#0b6e4f;--pri2:#e6f4ee;--red:#d63b3b;--red2:#fdeaea;--blu:#1f6fd1;--blu2:#e8f1fd;--gry:#6b7280;--bg:#f5f6f8;--card:#fff;}
-  *{box-sizing:border-box;font-family:'Sarabun',sans-serif}
-  body{margin:0;background:var(--bg);color:#1f2937;padding-bottom:76px}
-  header{background:var(--pri);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:10}
-  header{padding-right:110px}
-  header h1{margin:0;font-size:19px}
-  header small{opacity:.85}
-  main{padding:12px;max-width:720px;margin:auto}
-  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  :root{--pri:#4CAF3D;--pri-d:#2E7D32;--pri-l:#6DBE4B;--pri2:#EAF6E4;--red:#E5484D;--red2:#FDECEC;--blu:#2F80ED;--blu2:#EAF2FE;
+    --gry:#6B7A6E;--ink:#1E2B22;--bg:#F2F7EF;--card:#fff;--line:#E5EDE2;--sh:0 6px 24px rgba(46,125,50,.08),0 1px 3px rgba(0,0,0,.05)}
+  *{box-sizing:border-box;font-family:'Prompt','Sarabun',sans-serif;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:96px;
+    background-image:radial-gradient(circle at 100% 0,#DFF1D6 0,transparent 40%),radial-gradient(circle at 0 100%,#E8F5E1 0,transparent 35%);background-attachment:fixed}
+  /* header */
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{height:38px;display:block}
+  header .ttl{flex:1;min-width:0;line-height:1.25}
+  header .ttl b{display:block;font-size:16px;font-weight:600;color:var(--pri-d)}
+  header .ttl small{color:var(--gry);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .iconbtn{width:42px;height:42px;border-radius:14px;background:var(--pri2);color:var(--pri-d);display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 auto}
+  .iconbtn svg{width:22px;height:22px}
+  main{padding:14px;max-width:720px;margin:auto}
+  /* cards */
+  .card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);border:1px solid rgba(229,237,226,.7)}
   .hide{display:none!important}
-  button{border:0;border-radius:10px;padding:12px 14px;font-size:16px;font-weight:600;cursor:pointer}
-  .btn{background:var(--pri);color:#fff}
-  .btn2{background:#e5e7eb;color:#111}
-  .btnR{background:var(--red);color:#fff}
+  h3{margin:0 0 4px;font-size:17px;font-weight:600}
+  button{border:0;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:500;cursor:pointer;transition:transform .08s,box-shadow .2s,background .2s}
+  button:active{transform:scale(.97)}
+  .btn{background:linear-gradient(135deg,var(--pri-l),var(--pri-d));color:#fff;box-shadow:0 6px 16px rgba(76,175,61,.35)}
+  .btn2{background:#EEF3EC;color:var(--ink)}
+  .btnR{background:linear-gradient(135deg,#F07075,var(--red));color:#fff;box-shadow:0 6px 16px rgba(229,72,77,.3)}
   .full{width:100%}
+  .big{font-size:19px;padding:17px;border-radius:18px}
   .row{display:flex;gap:8px;align-items:center}
   .row>*{flex:1}
-  input,select{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:16px}
-  label{font-size:14px;color:var(--gry);display:block;margin:8px 0 4px}
-  .big{font-size:19px;padding:18px}
-  #camBox{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000}
-  #camBox video{width:100%;display:block}
-  #guide{position:absolute;left:5%;right:5%;top:30%;height:40%;border:3px solid #22c55e;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
-  #guide:after{content:'';position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ef4444;animation:scanl 1.6s ease-in-out infinite}
-  @keyframes scanl{0%,100%{top:15%}50%{top:85%}}
-  #camTools{display:flex;gap:8px;align-items:center;margin-top:8px}
-  #camTools input[type=range]{flex:1}
-  .ok{color:var(--pri);font-weight:700} .bad{color:var(--red);font-weight:700}
-  .pname{font-size:20px;font-weight:700;margin:0 0 2px}
+  input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:#FAFCF9;outline:none;transition:border .2s,box-shadow .2s}
+  input:focus{border-color:var(--pri-l);box-shadow:0 0 0 4px rgba(109,190,75,.18);background:#fff}
+  label{font-size:14px;color:var(--gry);display:block;margin:10px 0 5px}
   .muted{color:var(--gry);font-size:14px}
-  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  .kv div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
-  .kv b{display:block;font-size:20px}
-  .qty{display:flex;gap:8px;align-items:center;margin:8px 0}
-  .qty button{width:56px;font-size:24px;padding:8px}
-  .qty input{text-align:center;font-size:26px;font-weight:700}
-  .seg{display:flex;background:#e5e7eb;border-radius:10px;padding:3px;margin:8px 0}
-  .seg button{flex:1;background:transparent;padding:9px;font-size:15px}
-  .seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
-  .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
-  .t-short{background:var(--red2);color:var(--red)}
-  .t-over{background:var(--blu2);color:var(--blu)}
-  .t-ok{background:var(--pri2);color:var(--pri)}
-  .t-no{background:#eee;color:#555}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .stat{border-radius:14px;padding:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .stat .n{font-size:24px;font-weight:700}
-  .stat.short{border-left:5px solid var(--red)} .stat.short .n{color:var(--red)}
-  .stat.over{border-left:5px solid var(--blu)} .stat.over .n{color:var(--blu)}
-  .stat.net{grid-column:1/3;border-left:5px solid var(--pri)}
-  .bar{height:10px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:6px}
-  .bar i{display:block;height:100%;background:var(--pri)}
-  .item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
-  .item:last-child{border:0}
-  .item .r{text-align:right;white-space:nowrap}
-  .chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
-  .chips button{background:#e5e7eb;padding:7px 12px;font-size:14px;white-space:nowrap}
-  .chips button.on{background:var(--pri);color:#fff}
-  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -1px 4px rgba(0,0,0,.1);z-index:10}
-  nav button{flex:1;background:none;border-radius:0;padding:10px 4px;font-size:14px;color:var(--gry)}
-  nav button.on{color:var(--pri)}
-  nav span{display:block;font-size:22px}
-  #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;z-index:99;font-size:16px;max-width:90%;text-align:center;opacity:0;transition:.25s;pointer-events:none}
-  #toast.show{opacity:1}
-  .loading{position:fixed;inset:0;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;z-index:98;font-size:18px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{padding:6px;border-bottom:1px solid #eee;text-align:right}
+  .ok{color:var(--pri-d);font-weight:600}.bad{color:var(--red);font-weight:600}
+  /* hero */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7CC95A 0%,#4CAF3D 55%,#2E7D32 100%);color:#fff;border:0;padding:18px 140px 18px 18px;min-height:150px}
+  .hero:before{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .hero .mascot{position:absolute;right:-6px;bottom:-14px;width:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+  .hero h2{margin:0;font-size:21px;font-weight:600}
+  .hero p{margin:4px 0 12px;opacity:.92;font-size:14px}
+  .hero .bar{background:rgba(255,255,255,.3)} .hero .bar i{background:#fff}
+  .hero .hstat{font-size:13px;margin-top:6px;opacity:.95}
+  /* camera */
+  #camBox{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#000;margin-bottom:10px}
+  #camBox video{width:100%;display:block}
+  #guide{position:absolute;left:6%;right:6%;top:30%;height:40%;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.42);
+    background:linear-gradient(var(--pri-l),var(--pri-l)) top left/28px 4px no-repeat,linear-gradient(var(--pri-l),var(--pri-l)) top left/4px 28px no-repeat,
+    linear-gradient(var(--pri-l),var(--pri-l)) top right/28px 4px no-repeat,linear-gradient(var(--pri-l),var(--pri-l)) top right/4px 28px no-repeat,
+    linear-gradient(var(--pri-l),var(--pri-l)) bottom left/28px 4px no-repeat,linear-gradient(var(--pri-l),var(--pri-l)) bottom left/4px 28px no-repeat,
+    linear-gradient(var(--pri-l),var(--pri-l)) bottom right/28px 4px no-repeat,linear-gradient(var(--pri-l),var(--pri-l)) bottom right/4px 28px no-repeat}
+  #guide:after{content:'';position:absolute;left:6%;right:6%;top:50%;height:2px;background:#FF5A5F;box-shadow:0 0 12px #FF5A5F;animation:scanl 1.6s ease-in-out infinite}
+  @keyframes scanl{0%,100%{top:12%}50%{top:88%}}
+  #camTools{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+  #camTools input[type=range]{flex:1;accent-color:var(--pri);padding:0;border:0;background:none;box-shadow:none}
+  /* product card */
+  .pname{font-size:21px;font-weight:600;margin:0 0 2px}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .kv div{background:var(--bg);border-radius:16px;padding:10px 6px;text-align:center}
+  .kv b{display:block;font-size:21px;font-weight:600;color:var(--pri-d)}
+  .qty{display:flex;gap:10px;align-items:center;margin:10px 0}
+  .qty button{width:60px;height:60px;font-size:28px;padding:0;border-radius:18px;flex:0 0 auto}
+  .qty input{text-align:center;font-size:30px;font-weight:600;height:60px}
+  .seg{display:flex;background:#EEF3EC;border-radius:14px;padding:4px;margin:8px 0}
+  .seg button{flex:1;background:transparent;padding:10px;font-size:15px;color:var(--gry)}
+  .seg button.on{background:#fff;color:var(--pri-d);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .tag{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600}
+  .t-short{background:var(--red2);color:var(--red)} .t-over{background:var(--blu2);color:var(--blu)}
+  .t-ok{background:var(--pri2);color:var(--pri-d)} .t-no{background:#EEF1EE;color:#6B7A6E}
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .stat{border-radius:22px;padding:14px;background:#fff;box-shadow:var(--sh);position:relative;overflow:hidden}
+  .stat:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px}
+  .stat .n{font-size:25px;font-weight:600;margin:2px 0}
+  .stat.short:before{background:var(--red)} .stat.short .n{color:var(--red)}
+  .stat.over:before{background:var(--blu)} .stat.over .n{color:var(--blu)}
+  .stat.net{grid-column:1/3;background:linear-gradient(135deg,#fff,#F3FAEF)} .stat.net:before{background:var(--pri)}
+  .bar{height:10px;background:#E6EEE3;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri-l),var(--pri-d));border-radius:99px;transition:width .6s}
+  /* lists */
+  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 8px;margin:0 -8px;border-bottom:1px solid var(--line);border-radius:12px;cursor:pointer}
+  .item:active{background:var(--pri2)}
+  .item:last-child{border-bottom:0}
+  .item b{font-weight:500}
+  .item .r{text-align:right;white-space:nowrap;font-size:14px}
+  .chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{background:#EEF3EC;padding:8px 14px;font-size:14px;white-space:nowrap;border-radius:99px;color:var(--gry)}
+  .chips button.on{background:var(--pri);color:#fff;box-shadow:0 4px 10px rgba(76,175,61,.3)}
+  .grp{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .grp .dot{width:10px;height:10px;border-radius:50%;background:var(--pri-l)}
+  .empty{text-align:center;padding:24px 10px}
+  .empty img{width:150px;display:block;margin:0 auto 8px}
+  .chk{display:flex;gap:10px;align-items:center;color:var(--ink)!important;margin:12px 0 4px!important;font-size:15px!important;background:var(--pri2);padding:10px 12px;border-radius:14px}
+  .chk input{width:22px;height:22px;accent-color:var(--pri);flex:0 0 auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right} th{color:var(--gry);font-weight:500}
   td:first-child,th:first-child{text-align:left}
+  /* nav */
+  nav{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    display:flex;padding:6px;border-radius:24px;box-shadow:0 10px 30px rgba(30,60,30,.16);z-index:20;border:1px solid var(--line)}
+  nav button{flex:1;background:none;border-radius:18px;padding:8px 4px 6px;font-size:12.5px;color:var(--gry);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button svg{width:24px;height:24px}
+  nav button.on{background:var(--pri2);color:var(--pri-d);font-weight:600}
+  #toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);background:rgba(30,43,34,.94);color:#fff;padding:13px 20px;border-radius:16px;z-index:99;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .loading{position:fixed;inset:0;background:rgba(242,247,239,.75);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:98;font-size:16px;color:var(--pri-d);gap:6px}
+  .loading img{width:110px;animation:bob 1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🛒 เช็คสต็อก ดีดีมาร์ท</h1>
-  <small id="hdrRound">กำลังโหลด…</small> · <small id="hdrUser"></small>
-  <button onclick="refreshAll()" style="position:absolute;right:12px;top:12px;background:rgba(255,255,255,.2);color:#fff;padding:8px 12px;font-size:15px">🔄 รีเฟรช</button>
+  <img class="logo" src="logo.png" alt="ดีดีมาร์ท">
+  <div class="ttl"><b>เช็คสต็อก</b><small><span id="hdrRound">กำลังโหลด…</span> · <span id="hdrUser"></span></small></div>
+  <button class="iconbtn" onclick="refreshAll()" title="รีเฟรช" aria-label="รีเฟรช"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
 </header>
 
 <main>
   <!-- ============ หน้า สแกน ============ -->
   <section id="pg-scan">
+    <div class="card hero">
+      <img class="mascot" src="mascot.png" alt="">
+      <h2 id="heroHi">สวัสดีครับ 👋</h2>
+      <p>พร้อมนับสต็อกดีดีมาร์ทแล้ว สแกนได้เลย</p>
+      <div class="bar"><i id="heroBar" style="width:0"></i></div>
+      <div class="hstat" id="heroStat">กำลังโหลดข้อมูล…</div>
+    </div>
     <div class="card">
       <div id="camBox" class="hide"><video id="vid" playsinline muted autoplay></video><div id="guide"></div></div>
       <div id="camTools" class="hide">
@@ -150,7 +196,7 @@
     <div class="card" id="recentCard">
       <div class="row"><b>ล่าสุดที่บันทึก <span class="muted" style="font-weight:400">(เฉพาะเครื่องนี้)</span></b>
         <button class="btn2" style="flex:0 0 auto;padding:6px 12px;font-size:14px" onclick="clearRecent()">ล้าง</button></div>
-      <div id="recent" class="muted">ยังไม่มี</div>
+      <div id="recent" class="muted">ยังไม่มีรายการ เริ่มสแกนได้เลย</div>
     </div>
   </section>
 
@@ -161,8 +207,8 @@
       <div class="muted" id="tSub"></div>
       <div class="bar"><i id="tBar" style="width:0"></i></div>
       <input id="tSearch" style="margin-top:10px" placeholder="🔍 ค้นหาชื่อ/บาร์โค้ด" oninput="renderTodo()">
-      <label style="display:flex;gap:8px;align-items:center;color:#111;margin:10px 0 2px;font-size:16px">
-        <input type="checkbox" id="tHideZero" style="width:22px;height:22px" onchange="saveHideZero()" checked>
+      <label class="chk">
+        <input type="checkbox" id="tHideZero" onchange="saveHideZero()" checked>
         ซ่อนสินค้าที่ในระบบมี 0 ชิ้น <span class="muted" id="tZeroN"></span></label>
       <div class="chips" id="tCats"></div>
       <div class="muted">👆 แตะรายการเพื่อนับสินค้านั้นได้เลย ไม่ต้องสแกน</div>
@@ -226,13 +272,13 @@
 </main>
 
 <nav>
-  <button class="on" data-pg="scan" onclick="go('scan')"><span>📷</span>สแกน</button>
-  <button data-pg="todo" onclick="go('todo')"><span>📋</span>ยังไม่นับ</button>
-  <button data-pg="dash" onclick="go('dash')"><span>📊</span>สรุป</button>
-  <button data-pg="set" onclick="go('set')"><span>⚙️</span>ตั้งค่า</button>
+  <button class="on" data-pg="scan" onclick="go('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>สแกน</span></button>
+  <button data-pg="todo" onclick="go('todo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>ยังไม่นับ</span></button>
+  <button data-pg="dash" onclick="go('dash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>สรุป</span></button>
+  <button data-pg="set" onclick="go('set')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>ตั้งค่า</span></button>
 </nav>
 <div id="toast"></div>
-<div id="loading" class="loading hide">⏳ กำลังทำงาน…</div>
+<div id="loading" class="loading hide"><img src="mascot.png" alt="">กำลังทำงาน…</div>
 
 <script>
 /* ======== ตั้งค่า: วาง URL เว็บแอป Apps Script (ลงท้าย /exec) และรหัส API ======== */
@@ -449,7 +495,7 @@ async function addNew() {
 async function loadDash() {
   busy(true); dash = await api('getDashboard'); busy(false);
   const d = dash;
-  $('hdrRound').textContent = d.round; $('dRound').textContent = '📋 ' + d.round;
+  $('hdrRound').textContent = d.round; updateHero(); $('dRound').textContent = '📋 ' + d.round;
   const pct = d.total ? Math.round(d.counted / d.total * 100) : 0;
   $('dProg').textContent = 'นับแล้ว ' + fmt(d.counted) + ' / ' + fmt(d.total) + ' รายการ (' + pct + '%) · ตรง ' + fmt(d.match) + ' · ยังไม่นับ ' + fmt(d.notCounted);
   $('dBar').style.width = pct + '%';
@@ -493,7 +539,7 @@ function renderItems() {
 let todoCat = 'all', todoList = [];
 async function loadTodo() {
   busy(true); dash = await api('getDashboard'); busy(false);
-  $('hdrRound').textContent = dash.round;
+  $('hdrRound').textContent = dash.round; updateHero();
   renderTodo();
 }
 function renderTodo() {
@@ -523,11 +569,11 @@ function renderTodo() {
   const groups = {};
   todoList.forEach((p, i) => { const c = p.cat || 'ไม่ระบุหมวด'; (groups[c] = groups[c] || []).push(i); });
   $('todoList').innerHTML = todoList.length ? Object.keys(groups).sort().map(c =>
-    '<div class="card"><b>' + esc(c) + '</b> <span class="muted">(' + groups[c].length + ')</span>' +
+    '<div class="card"><div class="grp"><span class="dot"></span><h3>' + esc(c) + '</h3><span class="muted">(' + groups[c].length + ')</span></div>' +
     groups[c].map(i => { const p = todoList[i];
       return '<div class="item" onclick="pickTodo(' + i + ')"><div><b>' + esc(p.name) + '</b><div class="muted">' + esc(p.barcode) +
         '</div></div><div class="r">ในระบบ ' + fmt(p.sys) + ' ' + esc(p.unit) + '<br><span class="muted">' + baht(p.sys * p.cost) + '</span></div></div>'; }).join('') +
-    '</div>').join('') : '<div class="card muted">ไม่มีรายการ</div>';
+    '</div>').join('') : '<div class="card empty"><img src="mascot.png" alt=""><h3>' + (allLeft.length && !q ? 'เยี่ยมมาก! นับครบแล้ว' : 'ไม่พบรายการ') + '</h3><div class="muted">' + (allLeft.length && !q ? 'เหลือเฉพาะสินค้าที่ไม่มีในระบบ' : 'ลองเปลี่ยนคำค้นหาหรือหมวดหมู่') + '</div></div>';
 }
 function saveHideZero() { try { localStorage.setItem('ddm_hide0', $('tHideZero').checked ? '1' : '0'); } catch (e) {} renderTodo(); }
 try { if (localStorage.getItem('ddm_hide0') === '0') $('tHideZero').checked = false; } catch (e) {}
@@ -538,13 +584,13 @@ function pickTodo(i) {
 
 /* ---------- ดึงข้อมูลใหม่จากชีท ---------- */
 let curPage = 'scan', lastLoad = Date.now();
-function clearRecent() { recent.length = 0; $('recent').innerHTML = 'ยังไม่มี'; }
+function clearRecent() { recent.length = 0; $('recent').innerHTML = 'ยังไม่มีรายการ เริ่มสแกนได้เลย'; }
 async function refreshAll() {
   clearRecent();
   if (cur) { resetScan(); }
   if (curPage === 'todo') await loadTodo();
   else if (curPage === 'dash') await loadDash();
-  else { busy(true); dash = await api('getDashboard'); busy(false); $('hdrRound').textContent = dash.round; }
+  else { busy(true); dash = await api('getDashboard'); busy(false); $('hdrRound').textContent = dash.round; updateHero(); }
   lastLoad = Date.now();
   toast('🔄 ดึงข้อมูลล่าสุดจากชีทแล้ว');
 }
@@ -552,15 +598,26 @@ async function refreshAll() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (curPage === 'todo') loadTodo(); else if (curPage === 'dash') loadDash();
-  else if (Date.now() - lastLoad > 60000) api('getDashboard').then(d => { dash = d; $('hdrRound').textContent = d.round; });
+  else if (Date.now() - lastLoad > 60000) api('getDashboard').then(d => { dash = d; $('hdrRound').textContent = d.round; updateHero(); });
   lastLoad = Date.now();
 });
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // กันเบราว์เซอร์โชว์หน้าเก่าจากแคช
 
+/* ---------- การ์ดต้อนรับ ---------- */
+function updateHero() {
+  const h = new Date().getHours();
+  const hi = h < 12 ? 'อรุณสวัสดิ์' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  $('heroHi').textContent = hi + (user ? ' คุณ' + user : '') + ' 👋';
+  if (!dash) return;
+  const pct = dash.total ? Math.round(dash.counted / dash.total * 100) : 0;
+  $('heroBar').style.width = pct + '%';
+  $('heroStat').textContent = dash.round + ' · นับแล้ว ' + fmt(dash.counted) + ' / ' + fmt(dash.total) + ' (' + pct + '%)';
+}
+
 /* ---------- settings ---------- */
 function saveUser() {
   user = $('sUser').value.trim(); try { localStorage.setItem('ddm_user', user); } catch (e) {}
-  $('hdrUser').textContent = user ? '👤 ' + user : ''; toast('บันทึกชื่อแล้ว');
+  $('hdrUser').textContent = user ? '👤 ' + user : ''; updateHero(); toast('บันทึกชื่อแล้ว');
 }
 async function renameRound() {
   busy(true); const r = await api('setRoundName', $('sRound').value); busy(false);
@@ -575,8 +632,8 @@ async function newRound() {
 }
 
 /* ---------- init ---------- */
-$('hdrUser').textContent = user ? '👤 ' + user : '';
-api('getDashboard').then(d => { dash = d; $('hdrRound').textContent = d.round; });
+$('hdrUser').textContent = user ? '👤 ' + user : ''; updateHero();
+api('getDashboard').then(d => { dash = d; $('hdrRound').textContent = d.round; updateHero(); });
 </script>
 </body>
 </html>
