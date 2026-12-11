@@ -11,6 +11,7 @@
   *{box-sizing:border-box;font-family:'Sarabun',sans-serif}
   body{margin:0;background:var(--bg);color:#1f2937;padding-bottom:76px}
   header{background:var(--pri);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:10}
+  header{padding-right:110px}
   header h1{margin:0;font-size:19px}
   header small{opacity:.85}
   main{padding:12px;max-width:720px;margin:auto}
@@ -80,6 +81,7 @@
 <header>
   <h1>🛒 เช็คสต็อก ดีดีมาร์ท</h1>
   <small id="hdrRound">กำลังโหลด…</small> · <small id="hdrUser"></small>
+  <button onclick="refreshAll()" style="position:absolute;right:12px;top:12px;background:rgba(255,255,255,.2);color:#fff;padding:8px 12px;font-size:15px">🔄 รีเฟรช</button>
 </header>
 
 <main>
@@ -146,7 +148,8 @@
     </div>
 
     <div class="card" id="recentCard">
-      <b>ล่าสุดที่บันทึก</b>
+      <div class="row"><b>ล่าสุดที่บันทึก <span class="muted" style="font-weight:400">(เฉพาะเครื่องนี้)</span></b>
+        <button class="btn2" style="flex:0 0 auto;padding:6px 12px;font-size:14px" onclick="clearRecent()">ล้าง</button></div>
       <div id="recent" class="muted">ยังไม่มี</div>
     </div>
   </section>
@@ -263,6 +266,7 @@ function beep() {
 
 /* ---------- navigation ---------- */
 function go(pg) {
+  curPage = pg;
   ['scan', 'todo', 'dash', 'set'].forEach(p => $('pg-' + p).classList.toggle('hide', p !== pg));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
   if (pg !== 'scan' && camOn) stopCam();
@@ -521,6 +525,27 @@ function pickTodo(i) {
   const p = todoList[i]; if (!p) return;
   go('scan'); p.found = true; showProduct(p);
 }
+
+/* ---------- ดึงข้อมูลใหม่จากชีท ---------- */
+let curPage = 'scan', lastLoad = Date.now();
+function clearRecent() { recent.length = 0; $('recent').innerHTML = 'ยังไม่มี'; }
+async function refreshAll() {
+  clearRecent();
+  if (cur) { resetScan(); }
+  if (curPage === 'todo') await loadTodo();
+  else if (curPage === 'dash') await loadDash();
+  else { busy(true); dash = await api('getDashboard'); busy(false); $('hdrRound').textContent = dash.round; }
+  lastLoad = Date.now();
+  toast('🔄 ดึงข้อมูลล่าสุดจากชีทแล้ว');
+}
+// กลับมาเปิดแอป/สลับแท็บกลับมา → โหลดข้อมูลใหม่อัตโนมัติ
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (curPage === 'todo') loadTodo(); else if (curPage === 'dash') loadDash();
+  else if (Date.now() - lastLoad > 60000) api('getDashboard').then(d => { dash = d; $('hdrRound').textContent = d.round; });
+  lastLoad = Date.now();
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // กันเบราว์เซอร์โชว์หน้าเก่าจากแคช
 
 /* ---------- settings ---------- */
 function saveUser() {
